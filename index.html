@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>🧧 Lì Xì May Mắn</title>
+    <link rel="icon" href="favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="src/css/style.css">
+</head>
+
+<body>
+
+    <div class="lucky-particles" id="particles"></div>
+    <div class="confetti-container" id="confetti"></div>
+    <div class="jackpot-overlay"></div>
+
+    <!-- Random Event Overlay -->
+    <div id="tapEventOverlay" class="tap-event-overlay" onclick="handleTapEventClick()">
+        <div class="tap-event-content">
+            <h2 class="tap-title">🔥 BÙNG NỔ VẬN MAY! 🔥</h2>
+            <p class="tap-subtitle">Chạm nhanh để tăng tỷ lệ nổ hũ!</p>
+            <div class="tap-timer-bar">
+                <div class="tap-timer-fill" id="tapTimerFill"></div>
+            </div>
+            <div class="tap-counter">Tỷ lệ: <span id="tapLuckDisplay">+0%</span></div>
+        </div>
+    </div>
+
+    <!-- Tier Reveal Overlay -->
+    <div class="reveal-overlay" id="revealOverlay"></div>
+
+    <!-- Share Button -->
+    <!-- Share/Create Wish Button -->
+    <!-- FAB Menu -->
+    <div class="fab-wrapper">
+        <div class="fab-content-width">
+            <div class="fab-container" id="fabContainer">
+                <div class="fab-options">
+                    <button class="fab-option-btn" onclick="openCustomizeModal()" data-label="Tự Tạo Lì Xì">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Tự Tạo Lì Xì</span>
+                    </button>
+                    <button class="fab-option-btn" onclick="showShareModal()" data-label="Chia Sẻ Nhanh">
+                        <i class="fa-solid fa-link"></i>
+                        <span>Chia Sẻ Nhanh</span>
+                    </button>
+                </div>
+                <div class="share-btn" onclick="toggleFabMenu()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="share-modal-overlay" id="shareModal" onclick="if(event.target === this) hideShareModal()">
+        <div class="share-modal">
+            <div class="close-modal" onclick="hideShareModal()">×</div>
+            <h3
+                style="color: var(--red-primary); font-size: 1.5rem; margin-bottom: 0.5rem; font-family: 'Playfair Display', serif;">
+                Chia Sẻ May Mắn</h3>
+            <p style="color: #666; font-size: 0.9rem;">Quét mã QR để nhận lì xì ngay!</p>
+
+            <div class="qr-container" id="qrcode"></div>
+
+            <p id="shareUrl"
+                style="font-size: 0.8rem; color: #999; word-break: break-all; margin-bottom: 1rem; display: none;"></p>
+
+            <div class="share-actions">
+                <button class="share-action-btn btn-copy" onclick="copyLink()">
+                    📋 Sao chép
+                </button>
+                <button class="share-action-btn btn-download" onclick="downloadQR()">
+                    ⬇️ Tải QR
+                </button>
+                <button class="share-action-btn btn-share-native" id="nativeShareBtn" onclick="nativeShare()"
+                    style="display: none; background: #007AFF; color: white;">
+                    📤 Chia sẻ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Utility Buttons (includes sound control) -->
+    <!-- Utility Buttons (includes sound control) -->
+    <div class="utility-bar">
+        <div class="utility-left">
+            <button class="icon-btn" id="muteBtn" onclick="toggleMute()">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <button class="icon-btn" onclick="openStats()">
+                <i class="fa-solid fa-chart-column"></i>
+            </button>
+        </div>
+
+        <!-- Wallet Moved Here -->
+        <div class="wallet-container">
+            <div class="wallet-icon">💰</div>
+            <div class="wallet-balance" id="walletBalance">0</div>
+            <div class="wallet-currency">VNĐ</div>
+            <!-- <button class="withdraw-btn" onclick="openWithdrawModal('wallet')">Rút</button> -->
+        </div>
+    </div>
+
+    <!-- Customize Modal -->
+    <div class="modal-overlay" id="customizeModal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div>Tự Tạo Lì Xì 🧧</div>
+                <button class="close-btn" onclick="closeModal('customizeModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: #666; margin-bottom: 1rem; font-size: 0.9rem;">Tạo phong bao lì xì với lời chúc và độ
+                    may mắn tùy chỉnh để gửi tặng bạn bè!</p>
+
+                <div class="form-group">
+                    <label>Lời Chúc May Mắn ✍️</label>
+                    <textarea id="customWishInput" placeholder="Nhập lời chúc của bạn... (Ví dụ: Năm mới phát tài!)"
+                        rows="3"
+                        style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 8px; font-family: inherit;"></textarea>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>Tên người nhận (Tùy chọn) 👤</label>
+                    <input type="text" id="customNameInput" placeholder="Ví dụ: Tí, Tèo, Vợ yêu..." class="form-input">
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>Số Tiền (Tùy chọn) 💰</label>
+                    <select id="customAmountInput" class="form-input" onchange="toggleLuckInput()">
+                        <option value="random">🎲 Ngẫu nhiên (Theo nhân phẩm)</option>
+                        <option value="10000">10.000 VNĐ</option>
+                        <option value="20000">20.000 VNĐ</option>
+                        <option value="50000">50.000 VNĐ</option>
+                        <option value="100000">100.000 VNĐ</option>
+                        <option value="200000">200.000 VNĐ</option>
+                        <option value="500000">500.000 VNĐ</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;" id="luckInputGroup">
+                    <label>Độ "Nhân Phẩm" (Luck) 🍀</label>
+                    <select id="customLuckInput" class="form-input">
+                        <option value="random">🎲 Ngẫu nhiên (Mặc định)</option>
+                        <option value="high">🌟 Nhân phẩm cao (Dễ ra SSR)</option>
+                        <option value="prank">🤡 Cú lừa (100% ra 10k/20k)</option>
+                        <option value="rich">💎 Đại gia (100% ra 200k/500k)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>Ảnh Nền Tùy Chỉnh (URL) 🖼️</label>
+                    <div class="input-with-preview">
+                        <input type="url" id="customBgInput" placeholder="https://example.com/background.jpg"
+                            class="form-input" oninput="updatePreview('bg', this.value)">
+                        <div id="bgPreview" class="mini-preview"></div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>Ảnh Bao Lì Xì Tùy Chỉnh (URL) 🧧</label>
+                    <div class="input-with-preview">
+                        <input type="url" id="customEnvelopeInput" placeholder="https://example.com/envelope.jpg"
+                            class="form-input" oninput="updatePreview('envelope', this.value)">
+                        <div id="envelopePreview" class="mini-preview"></div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>Chọn Skin Bao Lì Xì 🎨</label>
+                    <select id="customSkinInput" class="form-input">
+                        <option value="default">🧧 Mặc định</option>
+                        <option value="gold">🌟 Vàng (Gold)</option>
+                        <option value="holo">🌈 Hologram</option>
+                        <option value="diamond">💎 Kim Cương</option>
+                    </select>
+                </div>
+
+                <button onclick="createCustomLink()" class="btn"
+                    style="width: 100%; max-width: 100%; margin-top: 1.5rem; background: var(--red-primary); color: var(--gold-primary); display: flex; align-items: center; justify-content: center; gap: 0.5rem; border: 1px solid var(--gold-primary);">
+                    🔗 Tạo & Chia Sẻ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Modal -->
+    <div class="modal-overlay" id="statsModal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div>Thống Kê & Lịch Sử</div>
+                <button class="close-btn" onclick="closeModal('statsModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-val" id="statTotalPulls">0</div>
+                        <div class="stat-label">Lần mở</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="statSSRCount">0</div>
+                        <div class="stat-label">SSR 🌟</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="statSRCount">0</div>
+                        <div class="stat-label">SR 💜</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="statGambleWins">0</div>
+                        <div class="stat-label">Thắng cược 🎰</div>
+                    </div>
+                </div>
+
+                <!-- Skin Progress -->
+                <h3
+                    style="margin: 1rem 0; color: var(--red-dark); border-bottom: 2px solid var(--gold-primary); display: inline-block;">
+                    Bộ Sưu Tập Skin 🎨</h3>
+                <div class="skin-collection" id="skinCollection">
+                    <div class="skin-item" data-skin="default">
+                        <div class="skin-preview default-preview">🧧</div>
+                        <span>Mặc định</span>
+                        <span class="skin-status unlocked">✓</span>
+                    </div>
+                    <div class="skin-item" data-skin="gold" id="skinGold">
+                        <div class="skin-preview gold-preview">🧧</div>
+                        <span>Vàng</span>
+                        <span class="skin-status locked">🔒 1M</span>
+                    </div>
+                    <div class="skin-item" data-skin="holo" id="skinHolo">
+                        <div class="skin-preview holo-preview">🧧</div>
+                        <span>Hologram</span>
+                        <span class="skin-status locked">🔒 5M</span>
+                    </div>
+                    <div class="skin-item" data-skin="diamond" id="skinDiamond">
+                        <div class="skin-preview diamond-preview">🧧</div>
+                        <span>Kim Cương</span>
+                        <span class="skin-status locked">🔒 10M</span>
+                    </div>
+                </div>
+
+                <h3
+                    style="margin: 1rem 0; color: var(--red-dark); border-bottom: 2px solid var(--gold-primary); display: inline-block;">
+                    Thành Tựu 🏆</h3>
+                <div id="achievementsList">
+                </div>
+
+                <!-- Leaderboard -->
+                <h3
+                    style="margin: 1rem 0; color: var(--red-dark); border-bottom: 2px solid var(--gold-primary); display: inline-block;">
+                    Bảng Xếp Hạng 🏅</h3>
+                <div class="leaderboard-container" id="leaderboardContainer">
+                    <div class="leaderboard-list" id="leaderboardList">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <h3 id="yearTitle"
+                    style="margin: 1rem 0; color: var(--red-dark); border-bottom: 2px solid var(--gold-primary); display: inline-block;">
+                    Năm Mới Bính Ngọ 🔮</h3>
+                <div id="zodiacSection">
+                    <div class="zodiac-grid" id="zodiacGrid">
+                    </div>
+                    <div id="fortuneResult" class="fortune-text" style="display: none;"></div>
+                </div>
+
+                <h3
+                    style="margin: 1rem 0; color: var(--red-dark); border-bottom: 2px solid var(--gold-primary); display: inline-block;">
+                    Lịch Sử Gần Đây 📜</h3>
+                <ul class="history-list" id="historyList">
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div class="modal-overlay" id="infoModal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div>Tỷ Lệ Rơi & Thông Tin</div>
+                <button class="close-btn" onclick="closeModal('infoModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <table class="info-table">
+                    <tr>
+                        <th>Hạng (Tier)</th>
+                        <th>Tỷ Lệ</th>
+                        <th>Phần Thưởng</th>
+                    </tr>
+                    <tr style="background: rgba(255, 215, 0, 0.2)">
+                        <td><strong>SSR</strong></td>
+                        <td>5%</td>
+                        <td>500.000 VNĐ</td>
+                    </tr>
+                    <tr style="background: rgba(153, 50, 204, 0.1)">
+                        <td><strong>SR</strong></td>
+                        <td>20%</td>
+                        <td>200.000 VNĐ</td>
+                    </tr>
+                    <tr style="background: rgba(0, 191, 255, 0.1)">
+                        <td><strong>R</strong></td>
+                        <td>35%</td>
+                        <td>50k - 100k</td>
+                    </tr>
+                    <tr>
+                        <td><strong>N</strong></td>
+                        <td>40%</td>
+                        <td>10k - 20k</td>
+                    </tr>
+                </table>
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: #666;">
+                    * Skin Vàng mở khóa khi đạt 1 Triệu.<br>
+                    * Skin Hologram mở khóa khi đạt 5 Triệu.<br>
+                    * Skin Kim Cương mở khóa khi đạt 10 Triệu.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal - FIXED -->
+    <div class="modal-overlay" id="withdrawModal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div>Rút Tiền Về Tài Khoản</div>
+                <button class="close-btn" onclick="closeModal('withdrawModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="withdraw-form">
+                    <div class="form-group">
+                        <label>Số Tiền Rút</label>
+                        <div class="form-input"
+                            style="background: #f5f5f5; color: var(--red-primary); font-weight: bold;"
+                            id="withdrawAmountDisplay">0 VNĐ</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Số Tài Khoản (STK)</label>
+                        <input type="text" class="form-input" id="stkInput" placeholder="Nhập số tài khoản..."
+                            value="0123456789">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Chọn Ngân Hàng</label>
+                        <input type="text" id="bankSearchInput" placeholder="🔍 Tìm ngân hàng (VD: VCB, Vietcombank)..."
+                            autocomplete="off">
+                        <div class="bank-grid" id="bankGrid">
+                            <!-- Banks will be rendered here -->
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="confirmWithdrawBtn"
+                        style="width: 100%; max-width: 100%; margin-top: 0.5rem;" onclick="confirmWithdraw()">
+                        💸 Rút Ngay
+                    </button>
+
+                    <p class="withdraw-note">* Tiền sẽ về tài khoản trong giây lát</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <svg class="ecg-line" viewBox="0 0 500 100" preserveAspectRatio="none">
+        <path class="ecg-path" d="M0,50 L50,50 L60,20 L70,80 L80,50 L400,50 L410,20 L420,80 L430,50 L500,50" />
+    </svg>
+
+    <!-- Wallet moved to utility bar -->
+
+    <!-- Particle Background -->
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <div class="container">
+        <header class="header">
+            <h1>🧧 Lì Xì May Mắn</h1>
+            <p>Chúc Mừng Năm Mới 2026 - Xuân Bính Ngọ 🐎</p>
+
+        </header>
+
+        <div class="envelope-container" id="envelopeContainer">
+            <div class="envelope" id="envelope">
+                <div class="envelope-flap"></div>
+                <div class="envelope-seal">Mở</div>
+                <div class="envelope-body">
+                    <div class="envelope-pattern"></div>
+                </div>
+            </div>
+        </div>
+
+        <p class="click-hint" id="clickHint">👆 Nhấn hoặc Lắc điện thoại 📳 để mở</p>
+
+        <!-- Luck Meter (Pity System) -->
+        <div class="luck-meter-container" id="luckMeterContainer">
+            <div class="luck-meter-wrapper">
+                <div class="luck-meter">
+                    <div class="luck-meter-fill" id="luckMeterFill" style="width: 0%"></div>
+                </div>
+                <div class="luck-meter-label" id="luckMeterLabel">🔥 Vận may: 0/25</div>
+            </div>
+            <!-- Rate Info Button -->
+            <div class="rate-info-btn" onclick="openInfo()" title="Xem Tỷ Lệ &amp; Thông Tin">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <div class="amount" id="amount">0</div>
+            <div class="currency">VNĐ</div>
+
+            <div class="money-display">
+                <div class="money-stack-container" id="moneyStackContainer">
+                    <div class="money-stack-wrapper" id="moneyStackWrapper">
+                        <div class="money-card" id="moneyCard">
+                            <div class="money-face money-front">
+                                <img id="moneyFront" src="" alt="Mặt trước">
+                            </div>
+                            <div class="money-face money-back">
+                                <img id="moneyBack" src="" alt="Mặt sau">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="wish" id="wish"></div>
+
+            <div class="buttons">
+                <button class="btn btn-primary" onclick="resetEnvelope()">
+                    🔄 Thử Lại
+                </button>
+                <!-- Mở lại sau -->
+                <!-- <button class="btn btn-secondary" id="actionWithdrawBtn" onclick="openWithdrawModal('current')">
+                    💸 Rút Tiền
+                </button> -->
+                <button class="btn btn-danger" id="gambleBtn" onclick="gambleAll()">
+                    🎲 Cược Tất Tay
+                </button>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>Tết 2026</p>
+            <div class="reset-link" onclick="resetData()">Xóa dữ liệu & Chơi lại</div>
+        </footer>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Universal Confirm Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-content" style="text-align: center;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div>⚠️ Xác Nhận</div>
+                <button class="close-btn" onclick="closeModal('confirmModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage" style="color: #444; margin-bottom: 1.5rem; font-size: 1rem; line-height: 1.5;">
+                    ...</p>
+                <div class="buttons" style="gap: 10px; justify-content: center; display: flex;">
+                    <button class="btn btn-secondary" onclick="closeModal('confirmModal')" style="flex: 1;">Hủy</button>
+                    <button class="btn btn-primary" id="confirmActionBtn"
+                        style="background: var(--red-primary); color: white; flex: 1;">Đồng Ý</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="src/js/app.js"></script>
+</body>
+
+</html>
